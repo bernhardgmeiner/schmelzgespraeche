@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# Inhalte der Schmelzgespräche-Website (Stand 20.11.2026)
+# Inhalte der Schmelzgespräche-Website (Stand 1.12.2026)
 
 M = "https://static.wixstatic.com/media/"
 LOGO = M + "ae5aaf_b9ba1d3ecd4d4ccc92912241f9a9acba~mv2.png"
@@ -130,10 +130,18 @@ EVENTS = [
         "Am 24. November 2026 war Franz-Stefan Gady im Atrium zu Gast, vor der gesamten Oberstufe. Man kennt den Militäranalysten aus Analysen zum Krieg in der Ukraine und zur Sicherheit Europas, aus dem ZIB-Studio und von internationalen Podien.",
         "Der Titel: „Wie erklärt man Krieg? Die Welt 2026 verstehen“. Es ging um den Ukraine-Konflikt und um Österreichs Neutralität. Um Sicherheitsbewusstsein. Und um Militarisierung.",
         "Vorbereitet und moderiert hat das Gespräch das Team der Schmelzgespräche: Emma Hanak, Melody Celik und Oskar Engelmayer."]),
+  dict(nr=17, slug="stefan-lenglinger", name="Stefan Lenglinger", short="ZIB-Moderator und Romy-Preisträger im Atrium",
+       poster="/plakate/stefan-lenglinger.jpg", upcoming=True,
+       date="2027-03-10", datum="Mittwoch, 10. März 2027", zeit="10:15–12 Uhr", ort="Atrium",
+       publikum="gesamte Oberstufe", team="Schmelzgespräche-Team",
+       text=[
+        "Am 10. März 2027 kommt Stefan Lenglinger ins Atrium, zur gesamten Oberstufe. Man kennt ihn aus der ZIB: Er moderiert den „ZIB Talk“ und hat in der „ZIB 2“ acht Monate lang Martin Thür vertreten.",
+        "Ende November 2026 hat ihn das Publikum mit der Romy für Information und Journalismus ausgezeichnet, für seine Arbeit in „ZIB“, „ZIB Talk“ und „ZIB erklärt“. Beim ORF ist er seit 2015, angefangen hat er in der Redaktion vom „Bürgeranwalt“.",
+        "Normalerweise stellt er im Studio die Fragen. Diesmal sind die Schüler:innen dran, vorbereitet und moderiert vom Team der Schmelzgespräche."]),
 ]
 
 SCHULJAHRE = [
-  ("2026/27", [16, 15]), ("2025/26", [14, 13]), ("2024/25", [12, 11]), ("2023/24", [10, 9]),
+  ("2026/27", [17, 16, 15]), ("2025/26", [14, 13]), ("2024/25", [12, 11]), ("2023/24", [10, 9]),
   ("2022/23", [8, 7, 6]), ("2021/22", [5]), ("2020/21", [4]), ("2019/20", [3, 2, 1]),
 ]
 

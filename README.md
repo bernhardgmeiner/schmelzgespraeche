@@ -8,7 +8,8 @@ Die Seite besteht nur aus statischen HTML-Dateien und wird über GitHub Pages au
 
 | Ordner | Inhalt |
 |---|---|
-| `docs/` | die fertige Website (Startseite mit Plakatwand, Archiv, 16 Gesprächsseiten mit Fotos, Über uns, Kontakt, Impressum, 404-Seite, Weiterleitungen von Adressen der alten Wix-Seite) |
+| `docs/` | die fertige Website (Startseite mit Plakatwand, Archiv, 17 Gesprächsseiten mit Fotos, Über uns, Kontakt, Impressum, 404-Seite, Weiterleitungen von Adressen der alten Wix-Seite) |
+| `docs/plakate/` | Plakate, die nicht in der Wix-Mediathek liegen (ab Nr. 17); in `site_data.py` als Pfad mit `/` am Anfang eingetragen |
 | `docs/fonts/` | Schibsted Grotesk, selbst gehostet (SIL Open Font License, siehe `OFL.txt`) |
 | `tools/site_data.py` | alle Inhalte: Gespräche, Texte, Team |
 | `tools/sitedata.json` | Plakate und Fotos je Gespräch (Datei-IDs in der Wix-Mediathek, Seitenverhältnis, Fotonachweis) |
@@ -26,4 +27,4 @@ node tools/apply.js
 
 ## Wichtig
 
-Plakate und Fotos liegen in der Wix-Mediathek der Wix-Seite „Schmelzgespräche neu“ und werden von static.wixstatic.com geladen. Diese Wix-Seite darf deshalb nicht gelöscht werden, auch wenn die Website selbst nicht mehr dort läuft.
+Die Plakate bis Nr. 16 und die älteren Fotos liegen in der Wix-Mediathek der Wix-Seite „Schmelzgespräche neu“ und werden von static.wixstatic.com geladen. Diese Wix-Seite darf deshalb nicht gelöscht werden, auch wenn die Website selbst nicht mehr dort läuft.

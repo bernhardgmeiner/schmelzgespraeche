@@ -5,6 +5,7 @@ function esc(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 function poster(e, w) {
+  if (e.poster.charAt(0) === "/") return e.poster; // Plakat liegt im Repository (docs/plakate/...)
   return M + e.poster + "/v1/fill/w_" + w + ",h_" + w + ",q_85,enc_auto/p.jpg";
 }
 function photoUrls(p) {

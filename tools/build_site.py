@@ -11,8 +11,16 @@ esc = html.escape
 FAVICON = LOGO + "/v1/crop/x_95,y_250,w_870,h_870/fill/w_64,h_64,al_c,q_95/favicon.png"
 MARK = LOGO + "/v1/crop/x_95,y_340,w_870,h_690/fill/w_96,h_76,al_c,q_95/logo.png"
 
+SITE = "https://schmelzgespraeche.at"
+
 def img(e, w):
+    if e["poster"].startswith("/"):  # Plakat liegt im Repository (docs/plakate/...)
+        return e["poster"]
     return f'{e["poster"]}/v1/fill/w_{w},h_{w},q_85,enc_auto/p.jpg'
+
+def og_img(e):
+    u = img(e, 1200)
+    return SITE + u if u.startswith("/") else u
 
 def disp_name(e):
     return e["name"] + (f' („{e["alias"]}“)' if e.get("alias") else "")
@@ -22,7 +30,7 @@ def short_date(e):
     return f"{int(d)}.{int(m)}.{y}"
 
 def head(title, desc, path, og=None):
-    og = og or img(E[16], 1200)
+    og = og or og_img(E[17])
     return f'''<!doctype html>
 <html lang="de-AT">
 <head>
@@ -93,8 +101,8 @@ def meta(e):
     return '<dl class="meta">' + "".join(f"<dt>{k}</dt><dd>{esc(v)}</dd>" for k, v in rows) + "</dl>"
 
 # ---------- Startseite ----------
-nxt = E[16]
-recent = [E[15], E[14], E[13]]
+nxt = E[17]
+recent = [E[16], E[15], E[14]]
 index = head("Schmelzgespräche – die Talkreihe des GRG 15 Wien",
              "Seit 2019 holen Schüler:innen des GRG 15 Auf der Schmelz Gäste aus Politik, Journalismus und Kultur ins Atrium und stellen ihre Fragen.", "home")
 index += f'''<div class="wrap">
@@ -105,11 +113,11 @@ index += f'''<div class="wrap">
 <section class="row" data-until="{nxt["date"]}T12:00:00+01:00">
 <h2 class="label"><span data-before>Nächstes Gespräch</span><span data-after hidden>Zuletzt</span></h2>
 <div class="body feature">
-<a class="poster" href="/gespraeche/{nxt["slug"]}.html"><img src="{img(nxt,720)}" srcset="{img(nxt,720)} 720w, {img(nxt,1080)} 1080w" sizes="(max-width: 820px) 100vw, 40vw" alt="Plakat: Franz-Stefan Gady, 24.11.2026" width="720" height="720"></a>
+<a class="poster" href="/gespraeche/{nxt["slug"]}.html"><img src="{img(nxt,720)}" srcset="{img(nxt,720)} 720w, {img(nxt,1080)} 1080w" sizes="(max-width: 820px) 100vw, 40vw" alt="Plakat: {esc(nxt["name"])}, {short_date(nxt)}" width="720" height="720"></a>
 <div class="info">
 <p class="folio" aria-hidden="true">{nxt["nr"]:02d}</p>
 <h3 class="big">{esc(nxt["name"])}</h3>
-<p class="sub">„Wie erklärt man Krieg? Die Welt 2026 verstehen“</p>
+<p class="sub">{esc(nxt["short"])}</p>
 {meta(nxt)}
 <a class="more" href="/gespraeche/{nxt["slug"]}.html">Mehr zum Gespräch</a>
 </div>
@@ -163,7 +171,7 @@ open(OUT + "/gespraeche.html", "w", encoding="utf-8").write(arch)
 for e in EVENTS:
     prev_e, next_e = E.get(e["nr"] - 1), E.get(e["nr"] + 1)
     desc = f'Schmelzgespräch Nr. {e["nr"]} am GRG 15: {disp_name(e)}, {e["datum"]}. {e["short"]}.'
-    p = head(f'{disp_name(e)} – Schmelzgespräch Nr. {e["nr"]}', desc, "gespraeche", og=img(e, 1200))
+    p = head(f'{disp_name(e)} – Schmelzgespräch Nr. {e["nr"]}', desc, "gespraeche", og=og_img(e))
     badge = ""
     until = ""
     if e.get("upcoming"):
