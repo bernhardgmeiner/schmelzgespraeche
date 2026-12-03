@@ -112,7 +112,14 @@ footer p{margin:0}
 [hidden]{display:none!important}
 .intro{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px var(--gut);align-items:end;padding:clamp(36px,6vw,80px) 0 clamp(28px,4vw,48px)}
 .intro h1{grid-column:1/8;font-size:clamp(52px,8vw,124px);line-height:.92;letter-spacing:-.035em;font-weight:800;margin:0;text-wrap:balance}
-.intro p{grid-column:8/13;font-size:clamp(17px,1.45vw,19px);line-height:1.5;margin:0;text-wrap:pretty}
+.intro .txt{grid-column:8/13}
+.intro p{font-size:clamp(17px,1.45vw,19px);line-height:1.5;margin:0;text-wrap:pretty}
+/* Instagram-Link auf der Startseite: dunkler Block unter dem Einleitungstext */
+.ig{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 14px;margin-top:22px;padding:14px 18px 15px;background:var(--ink);color:var(--paper);text-decoration:none;transition:background .15s}
+.ig:hover,.ig:focus-visible{background:var(--red);color:var(--paper)}
+.ig .label{color:#cfc8df}
+.ig strong{font-size:clamp(20px,1.9vw,24px);font-weight:800;letter-spacing:-.01em}
+.ig .go{margin-left:auto;font-size:22px;font-weight:700}
 .nextbar{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;border-top:var(--line);padding:14px 0 16px;text-decoration:none;font-size:17px}
 .nextbar .label{color:var(--red)}
 .nextbar strong{font-weight:800}
@@ -142,5 +149,5 @@ footer p{margin:0}
 .lb .x{top:6px;right:8px}
 .lb .p{left:8px;top:50%;transform:translateY(-50%)}
 .lb .n{right:8px;top:50%;transform:translateY(-50%)}
-@media (max-width:820px){.intro h1,.intro p{grid-column:1/-1}}
+@media (max-width:820px){.intro h1,.intro .txt{grid-column:1/-1}}
 @media (max-width:600px){.wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.wall .badge{left:6px;top:6px;font-size:11px;padding:4px 7px}.nextbar .go{margin-left:0}.gallery{gap:6px}.gallery a{flex-basis:calc(var(--r)*110px)}.lb figure{inset:56px 8px 64px}.lb .p,.lb .n{top:auto;bottom:4px;transform:none}}

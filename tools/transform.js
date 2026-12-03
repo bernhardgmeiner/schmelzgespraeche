@@ -28,7 +28,14 @@ var CSS = "\n/* Plakatwand auf der Startseite: alle Plakate, 4 Spalten, auf dem 
   "[hidden]{display:none!important}\n" +
   ".intro{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px var(--gut);align-items:end;padding:clamp(36px,6vw,80px) 0 clamp(28px,4vw,48px)}\n" +
   ".intro h1{grid-column:1/8;font-size:clamp(52px,8vw,124px);line-height:.92;letter-spacing:-.035em;font-weight:800;margin:0;text-wrap:balance}\n" +
-  ".intro p{grid-column:8/13;font-size:clamp(17px,1.45vw,19px);line-height:1.5;margin:0;text-wrap:pretty}\n" +
+  ".intro .txt{grid-column:8/13}\n" +
+  ".intro p{font-size:clamp(17px,1.45vw,19px);line-height:1.5;margin:0;text-wrap:pretty}\n" +
+  "/* Instagram-Link auf der Startseite: dunkler Block unter dem Einleitungstext */\n" +
+  ".ig{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 14px;margin-top:22px;padding:14px 18px 15px;background:var(--ink);color:var(--paper);text-decoration:none;transition:background .15s}\n" +
+  ".ig:hover,.ig:focus-visible{background:var(--red);color:var(--paper)}\n" +
+  ".ig .label{color:#cfc8df}\n" +
+  ".ig strong{font-size:clamp(20px,1.9vw,24px);font-weight:800;letter-spacing:-.01em}\n" +
+  ".ig .go{margin-left:auto;font-size:22px;font-weight:700}\n" +
   ".nextbar{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;border-top:var(--line);padding:14px 0 16px;text-decoration:none;font-size:17px}\n" +
   ".nextbar .label{color:var(--red)}\n" +
   ".nextbar strong{font-weight:800}\n" +
@@ -58,7 +65,7 @@ var CSS = "\n/* Plakatwand auf der Startseite: alle Plakate, 4 Spalten, auf dem 
   ".lb .x{top:6px;right:8px}\n" +
   ".lb .p{left:8px;top:50%;transform:translateY(-50%)}\n" +
   ".lb .n{right:8px;top:50%;transform:translateY(-50%)}\n" +
-  "@media (max-width:820px){.intro h1,.intro p{grid-column:1/-1}}\n" +
+  "@media (max-width:820px){.intro h1,.intro .txt{grid-column:1/-1}}\n" +
   "@media (max-width:600px){.wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.wall .badge{left:6px;top:6px;font-size:11px;padding:4px 7px}.nextbar .go{margin-left:0}.gallery{gap:6px}.gallery a{flex-basis:calc(var(--r)*110px)}.lb figure{inset:56px 8px 64px}.lb .p,.lb .n{top:auto;bottom:4px;transform:none}}\n";
 
 var LIGHTBOX = '<dialog class="lb" aria-label="Fotos">\n' +
@@ -115,7 +122,8 @@ function wallMain(events) {
       ' 800w" sizes="(max-width: 600px) 50vw, 25vw" alt="' + esc(e.name) + ', Schmelzgespräch Nr. ' + e.nr + ', ' + e.d + '" width="400" height="400">' + (e.up ? '<span class="badge" data-before>Demnächst</span>' : "") + '</a></li>';
   });
   return '\n<div class="wrap">\n<section class="intro">\n<h1>Schule fragt nach.</h1>\n' +
-    '<p>Seit 2019 holen Schüler:innen des GRG 15 Auf der Schmelz ihre Gäste ins Atrium. Menschen aus Politik, Journalismus und Kultur, mit denen Jugendliche sonst kaum ins Gespräch kommen. Die Fragen entstehen im Unterricht, moderiert wird von Schüler:innen.</p>\n</section>\n' +
+    '<div class="txt">\n<p>Seit 2019 holen Schüler:innen des GRG 15 Auf der Schmelz ihre Gäste ins Atrium. Menschen aus Politik, Journalismus und Kultur, mit denen Jugendliche sonst kaum ins Gespräch kommen. Die Fragen entstehen im Unterricht, moderiert wird von Schüler:innen.</p>\n' +
+    '<a class="ig" href="https://www.instagram.com/schmelzgespraeche/"><span class="label">Instagram</span><strong>@schmelzgespraeche</strong><span class="go" aria-hidden="true">↗</span></a>\n</div>\n</section>\n' +
     bar +
     '<h2 class="skip">Alle Gespräche seit 2019</h2>\n<ul class="wall">\n' + tiles.join("\n") + '\n</ul>\n' +
     '<section class="row">\n<h2 class="label">So entsteht ein Schmelzgespräch</h2>\n<div class="body">\n<ol class="steps">\n' +
