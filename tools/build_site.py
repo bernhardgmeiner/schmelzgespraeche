@@ -66,6 +66,7 @@ FOOT = '''</main>
 <p class="f3"><a href="https://www.instagram.com/schmelzgespraeche/">Instagram</a><br><a href="/kontakt.html">Kontakt</a> · <a href="/impressum.html">Impressum</a></p>
 </div></footer>
 <script>(function(){var t=document.querySelector("[data-until]");if(!t)return;if(Date.now()>Date.parse(t.getAttribute("data-until"))){document.querySelectorAll("[data-before]").forEach(function(e){e.hidden=true});document.querySelectorAll("[data-after]").forEach(function(e){e.hidden=false})}})();</script>
+<script data-goatcounter="https://schmelzgespraeche.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
 '''
@@ -300,7 +301,7 @@ im += '''<div class="wrap">
 </section>
 <section class="row">
 <h2 class="label">Datenschutz</h2>
-<div class="body text"><p>Diese Website wird über GitHub Pages (GitHub Inc.) ausgeliefert. GitHub speichert beim Aufruf aus Sicherheitsgründen die IP-Adresse der Besucher:innen. Plakate und die meisten Fotos kommen aus der Mediathek von Wix (static.wixstatic.com), dabei erhält auch Wix die IP-Adresse. Die Website setzt keine Cookies und nutzt keine Statistik- oder Werbedienste. Wenn Sie uns per E-Mail schreiben, verwenden wir Ihre Angaben nur, um Ihre Anfrage zu beantworten.</p></div>
+<div class="body text"><p>Diese Website wird über GitHub Pages (GitHub Inc.) ausgeliefert. GitHub speichert beim Aufruf aus Sicherheitsgründen die IP-Adresse der Besucher:innen. Plakate und die meisten Fotos kommen aus der Mediathek von Wix (static.wixstatic.com), dabei erhält auch Wix die IP-Adresse. Die Website setzt keine Cookies und nutzt keine Werbedienste. Besuche zählen wir mit GoatCounter (goatcounter.com): Dabei werden keine Cookies gesetzt und keine IP-Adressen gespeichert, gespeichert werden nur zusammengefasste Zahlen wie Seitenaufrufe, verweisende Seite, Land und Bildschirmgröße. Wenn Sie uns per E-Mail schreiben, verwenden wir Ihre Angaben nur, um Ihre Anfrage zu beantworten.</p></div>
 </section>
 </div>
 '''
