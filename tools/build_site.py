@@ -1,26 +1,30 @@
 # -*- coding: utf-8 -*-
-import os, sys, html
+import os, re, sys, html, json
+from datetime import datetime
+from zoneinfo import ZoneInfo
 sys.path.insert(0, os.path.dirname(__file__))
-from site_data import EVENTS, SCHULJAHRE, TEAM_AKTUELL, EHEMALIGE, LOGO
+from site_data import EVENTS, SCHULJAHRE, TEAM_AKTUELL, EHEMALIGE
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs")
 os.makedirs(OUT + "/gespraeche", exist_ok=True)
 E = {e["nr"]: e for e in EVENTS}
 esc = html.escape
+NEUESTES = E[max(E)]
+KOMMEND = next((e for e in EVENTS if e.get("upcoming")), None)
 
-FAVICON = LOGO + "/v1/crop/x_95,y_250,w_870,h_870/fill/w_64,h_64,al_c,q_95/favicon.png"
-MARK = LOGO + "/v1/crop/x_95,y_340,w_870,h_690/fill/w_96,h_76,al_c,q_95/logo.png"
+FAVICON = "/bilder/favicon.png"
+MARK = "/bilder/logo.png"
 
 SITE = "https://schmelzgespraeche.at"
 
 def img(e, w):
-    if e["poster"].startswith("/"):  # Plakat liegt im Repository (docs/plakate/...)
+    """Plakate liegen in docs/plakate/ als <name>.jpg (1200 px), <name>-800.jpg und <name>-400.jpg."""
+    if w > 800:
         return e["poster"]
-    return f'{e["poster"]}/v1/fill/w_{w},h_{w},q_85,enc_auto/p.jpg'
+    return e["poster"].replace(".jpg", "-400.jpg" if w <= 400 else "-800.jpg")
 
 def og_img(e):
-    u = img(e, 1200)
-    return SITE + u if u.startswith("/") else u
+    return SITE + img(e, 1200)
 
 def disp_name(e):
     return e["name"] + (f' („{e["alias"]}“)' if e.get("alias") else "")
@@ -29,8 +33,10 @@ def short_date(e):
     y, m, d = e["date"].split("-")
     return f"{int(d)}.{int(m)}.{y}"
 
-def head(title, desc, path, og=None):
-    og = og or og_img(E[17])
+def head(title, desc, path, og=None, url=None, ld=None):
+    og = og or og_img(NEUESTES)
+    adresse = f'<link rel="canonical" href="{SITE}{url}">\n<meta property="og:url" content="{SITE}{url}">\n' if url else ""
+    daten = '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("<", "\\u003c") + "</script>\n" if ld else ""
     return f'''<!doctype html>
 <html lang="de-AT">
 <head>
@@ -38,14 +44,14 @@ def head(title, desc, path, og=None):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
-<meta property="og:title" content="{esc(title)}">
+{adresse}<meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:image" content="{og}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_AT">
 <link rel="icon" href="{FAVICON}">
 <link rel="stylesheet" href="/styles.css">
-</head>
+{daten}</head>
 <body>
 <a class="skip" href="#inhalt">Zum Inhalt</a>
 <header class="site"><div class="wrap">
@@ -73,7 +79,7 @@ FOOT = '''</main>
 
 def tile(e):
     return f'''<a class="tile" href="/gespraeche/{e["slug"]}.html">
-<img src="{img(e,480)}" srcset="{img(e,480)} 480w, {img(e,800)} 800w" sizes="(max-width: 820px) 50vw, 25vw" alt="Plakat: {esc(e["name"])}, {short_date(e)}" width="480" height="480" loading="lazy">
+<img src="{img(e,400)}" srcset="{img(e,400)} 400w, {img(e,800)} 800w" sizes="(max-width: 820px) 50vw, 25vw" alt="Plakat: {esc(e["name"])}, {short_date(e)}" width="400" height="400" loading="lazy">
 <p class="no"><span>Nr. {e["nr"]:02d}</span> · {short_date(e)}</p>
 <h3>{esc(e["name"])}</h3>
 <p>{esc(e["short"])}</p>
@@ -101,60 +107,27 @@ def meta(e):
     if e.get("team"): rows.append(("Moderation" if e["nr"] >= 6 else "Team", e["team"]))
     return '<dl class="meta">' + "".join(f"<dt>{k}</dt><dd>{esc(v)}</dd>" for k, v in rows) + "</dl>"
 
-# ---------- Startseite ----------
-nxt = E[17]
-recent = [E[16], E[15], E[14]]
+# ---------- Startseite (Inhalt baut transform.js ein) ----------
 index = head("Schmelzgespräche – die Talkreihe des GRG 15 Wien",
-             "Seit 2019 holen Schüler:innen des GRG 15 Auf der Schmelz Gäste aus Politik, Journalismus und Kultur ins Atrium und stellen ihre Fragen.", "home")
-index += f'''<div class="wrap">
-<section class="hero">
-<h1>Schule fragt nach.</h1>
-<p class="lead">Seit 2019 holen Schüler:innen des GRG 15 Auf der Schmelz ihre Gäste ins Atrium. Menschen aus Politik, Journalismus und Kultur, mit denen Jugendliche sonst kaum ins Gespräch kommen. Die Fragen entstehen im Unterricht, moderiert wird von Schüler:innen.</p>
-</section>
-<section class="row" data-until="{nxt["date"]}T12:00:00+01:00">
-<h2 class="label"><span data-before>Nächstes Gespräch</span><span data-after hidden>Zuletzt</span></h2>
-<div class="body feature">
-<a class="poster" href="/gespraeche/{nxt["slug"]}.html"><img src="{img(nxt,720)}" srcset="{img(nxt,720)} 720w, {img(nxt,1080)} 1080w" sizes="(max-width: 820px) 100vw, 40vw" alt="Plakat: {esc(nxt["name"])}, {short_date(nxt)}" width="720" height="720"></a>
-<div class="info">
-<p class="folio" aria-hidden="true">{nxt["nr"]:02d}</p>
-<h3 class="big">{esc(nxt["name"])}</h3>
-<p class="sub">{esc(nxt["short"])}</p>
-{meta(nxt)}
-<a class="more" href="/gespraeche/{nxt["slug"]}.html">Mehr zum Gespräch</a>
-</div>
-</div>
-</section>
-<section class="row">
-<h2 class="label">Zuletzt</h2>
-<div class="body">
-<div class="grid recent">
-{"".join(tile(e) for e in recent)}
-</div>
-<a class="more" href="/gespraeche.html">Alle {len(EVENTS)} Gespräche seit 2019</a>
-</div>
-</section>
-<section class="row">
-<h2 class="label">So entsteht ein Schmelzgespräch</h2>
-<div class="body">
-<ol class="steps">
-<li><span class="n">01</span><h3>Klassen melden sich an</h3><p>Klassenvorstände melden ihre Klasse an. Eine Lehrperson aus dem Klassenteam übernimmt die Vorbereitung.</p></li>
-<li><span class="n">02</span><h3>Fragen entstehen im Unterricht</h3><p>Die Klassen recherchieren zum Gast und formulieren Fragen. Vor Wahlen stimmt die ganze Oberstufe darüber ab, welche gestellt werden.</p></li>
-<li><span class="n">03</span><h3>Schüler:innen moderieren</h3><p>Das Schmelzgespräche-Team empfängt den Gast, führt durch das Gespräch und gibt Fragen aus dem Publikum weiter.</p></li>
-<li><span class="n">04</span><h3>Im Atrium</h3><p>Meist in der 3. und 4. Stunde, vor bis zu 300 Schüler:innen.</p></li>
-</ol>
-</div>
-</section>
-</div>
-'''
+             "Seit 2019 holen Schüler:innen des GRG 15 Auf der Schmelz Gäste aus Politik, Journalismus und Kultur ins Atrium und stellen ihre Fragen.", "home", url="/")
 index += FOOT
 open(OUT + "/index.html", "w", encoding="utf-8").write(index)
 
 # ---------- Archiv ----------
-arch = head("Alle Gespräche – Schmelzgespräche", "Alle Schmelzgespräche am GRG 15 seit Oktober 2019: Gäste, Termine, Themen.", "gespraeche")
+arch = head("Alle Gespräche – Schmelzgespräche", "Alle Schmelzgespräche am GRG 15 seit Oktober 2019: Gäste, Termine, Themen.", "gespraeche", url="/gespraeche.html")
+# Gezählt werden nur Gespräche, die schon stattgefunden haben; am Tag des nächsten springt die Zahl per Skript um
+n = len(EVENTS) - (1 if KOMMEND else 0)
+REST = "Gespräche seit Oktober 2019, vom ersten Besuch von Armin Wolf bis heute."
+if KOMMEND:
+    lead = (f'<p class="lead" data-until="{KOMMEND["date"]}T12:00:00+01:00"><span data-before>{n} {REST} '
+            f'Das nächste folgt am {KOMMEND["datum"].split(", ")[1]} mit {esc(KOMMEND["name"])}.</span>'
+            f'<span data-after hidden>{n + 1} {REST}</span></p>')
+else:
+    lead = f'<p class="lead">{n} {REST}</p>'
 arch += f'''<div class="wrap">
 <section class="hero small">
 <h1>Alle Gespräche</h1>
-<p class="lead">{len(EVENTS)} Gespräche seit Oktober 2019, vom ersten Besuch von Armin Wolf bis heute.</p>
+{lead}
 </section>
 '''
 for sj, nrs in SCHULJAHRE:
@@ -169,10 +142,43 @@ arch += "</div>\n" + FOOT
 open(OUT + "/gespraeche.html", "w", encoding="utf-8").write(arch)
 
 # ---------- Gesprächsseiten ----------
+def zeitpunkt(e):
+    """Beginn und Ende nach ISO 8601; ohne genaue Uhrzeit nur das Datum."""
+    def iso(t):
+        h, m = (t.split(":") + ["00"])[:2]
+        return datetime.fromisoformat(f'{e["date"]}T{int(h):02d}:{m}').replace(tzinfo=ZoneInfo("Europe/Vienna")).isoformat()
+    m = re.fullmatch(r"(?:ab )?([\d:]+)(?:–([\d:]+))? Uhr", e.get("zeit") or "")
+    if not m:
+        return e["date"], None
+    return iso(m[1]), iso(m[2]) if m[2] else None
+
+def event_daten(e, desc):
+    """Strukturierte Daten (schema.org/Event) für Suchmaschinen."""
+    start, ende = zeitpunkt(e)
+    if e.get("gaeste"):
+        gaeste = re.sub(r" \([^)]*\)", "", e["gaeste"]).split(", ")
+    else:
+        gaeste = [e["name"]]
+    schule = {"@type": "PostalAddress", "streetAddress": "Auf der Schmelz 4", "postalCode": "1150",
+              "addressLocality": "Wien", "addressCountry": "AT"}
+    d = {"@context": "https://schema.org", "@type": "Event",
+         "name": f'Schmelzgespräch Nr. {e["nr"]}: {disp_name(e)}', "description": desc,
+         "url": f'{SITE}/gespraeche/{e["slug"]}.html', "image": og_img(e), "startDate": start}
+    if ende:
+        d["endDate"] = ende
+    d.update({"eventStatus": "https://schema.org/EventScheduled",
+              "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+              "location": {"@type": "Place", "name": "GRG 15 Auf der Schmelz" + (f', {e["ort"]}' if e.get("ort") else ""), "address": schule},
+              "audience": {"@type": "Audience", "audienceType": e["publikum"]},
+              "performer": [{"@type": "Person", "name": g} for g in gaeste],
+              "organizer": {"@type": "Organization", "name": "Schmelzgespräche, GRG 15 Auf der Schmelz", "url": SITE + "/"}})
+    return d
+
 for e in EVENTS:
     prev_e, next_e = E.get(e["nr"] - 1), E.get(e["nr"] + 1)
     desc = f'Schmelzgespräch Nr. {e["nr"]} am GRG 15: {disp_name(e)}, {e["datum"]}. {e["short"]}.'
-    p = head(f'{disp_name(e)} – Schmelzgespräch Nr. {e["nr"]}', desc, "gespraeche", og=og_img(e))
+    p = head(f'{disp_name(e)} – Schmelzgespräch Nr. {e["nr"]}', desc, "gespraeche", og=og_img(e),
+             url=f'/gespraeche/{e["slug"]}.html', ld=event_daten(e, desc))
     badge = ""
     until = ""
     if e.get("upcoming"):
@@ -208,7 +214,7 @@ for e in EVENTS:
     open(f'{OUT}/gespraeche/{e["slug"]}.html', "w", encoding="utf-8").write(p)
 
 # ---------- Über uns ----------
-ab = head("Über uns – Schmelzgespräche", "Wer hinter den Schmelzgesprächen am GRG 15 steht: die Idee, das Team, die Leitung.", "ueber")
+ab = head("Über uns – Schmelzgespräche", "Wer hinter den Schmelzgesprächen am GRG 15 steht: die Idee, das Team, die Leitung.", "ueber", url="/ueber-uns.html")
 ab += f'''<div class="wrap">
 <section class="hero small">
 <h1>Über uns</h1>
@@ -258,7 +264,7 @@ ab += FOOT
 open(OUT + "/ueber-uns.html", "w", encoding="utf-8").write(ab)
 
 # ---------- Kontakt ----------
-ko = head("Kontakt – Schmelzgespräche", "So erreichen Sie die Schmelzgespräche am GRG 15 Auf der Schmelz in Wien.", "kontakt")
+ko = head("Kontakt – Schmelzgespräche", "So erreichen Sie die Schmelzgespräche am GRG 15 Auf der Schmelz in Wien.", "kontakt", url="/kontakt.html")
 ko += '''<div class="wrap">
 <section class="hero small">
 <h1>Kontakt</h1>
@@ -286,7 +292,7 @@ ko += FOOT
 open(OUT + "/kontakt.html", "w", encoding="utf-8").write(ko)
 
 # ---------- Impressum ----------
-im = head("Impressum – Schmelzgespräche", "Impressum und Datenschutzhinweise der Schmelzgespräche-Website.", "impressum")
+im = head("Impressum – Schmelzgespräche", "Impressum und Datenschutzhinweise der Schmelzgespräche-Website.", "impressum", url="/impressum.html")
 im += '''<div class="wrap">
 <section class="hero small">
 <h1>Impressum</h1>
@@ -301,7 +307,7 @@ im += '''<div class="wrap">
 </section>
 <section class="row">
 <h2 class="label">Datenschutz</h2>
-<div class="body text"><p>Diese Website wird über GitHub Pages (GitHub Inc.) ausgeliefert. GitHub speichert beim Aufruf aus Sicherheitsgründen die IP-Adresse der Besucher:innen. Plakate und die meisten Fotos kommen aus der Mediathek von Wix (static.wixstatic.com), dabei erhält auch Wix die IP-Adresse. Die Website setzt keine Cookies und nutzt keine Werbedienste. Besuche zählen wir mit GoatCounter (goatcounter.com): Dabei werden keine Cookies gesetzt und keine IP-Adressen gespeichert, gespeichert werden nur zusammengefasste Zahlen wie Seitenaufrufe, verweisende Seite, Land und Bildschirmgröße. Wenn Sie uns per E-Mail schreiben, verwenden wir Ihre Angaben nur, um Ihre Anfrage zu beantworten.</p></div>
+<div class="body text"><p>Diese Website wird über GitHub Pages (GitHub Inc.) ausgeliefert. GitHub speichert beim Aufruf aus Sicherheitsgründen die IP-Adresse der Besucher:innen. Die Website setzt keine Cookies und nutzt keine Werbedienste. Besuche zählen wir mit GoatCounter (goatcounter.com): Dabei werden keine Cookies gesetzt und keine IP-Adressen gespeichert, gespeichert werden nur zusammengefasste Zahlen wie Seitenaufrufe, verweisende Seite, Land und Bildschirmgröße. Wenn Sie uns per E-Mail schreiben, verwenden wir Ihre Angaben nur, um Ihre Anfrage zu beantworten.</p></div>
 </section>
 </div>
 '''
@@ -358,7 +364,14 @@ for old, target in REDIRECTS.items():
 </html>
 ''')
 
+# ---------- Für Suchmaschinen ----------
+SEITEN = ["/", "/gespraeche.html"] + [f'/gespraeche/{e["slug"]}.html' for e in reversed(EVENTS)] + ["/ueber-uns.html", "/kontakt.html", "/impressum.html"]
+open(OUT + "/sitemap.xml", "w", encoding="utf-8").write(
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    + "".join(f"<url><loc>{SITE}{u}</loc></url>\n" for u in SEITEN) + "</urlset>\n")
+open(OUT + "/robots.txt", "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
+
 # ---------- GitHub Pages ----------
-open(OUT + "/CNAME", "w").write("schmelzgespraeche.at\n")
+open(OUT + "/CNAME", "w").write("schmelzgespraeche.at")
 open(OUT + "/.nojekyll", "w").write("")
 print("built", len(os.listdir(OUT + "/gespraeche")), "event pages")
