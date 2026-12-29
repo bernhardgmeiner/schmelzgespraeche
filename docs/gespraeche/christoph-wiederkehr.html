@@ -13,7 +13,17 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_AT">
 <link rel="icon" href="/bilder/favicon.png">
-<link rel="stylesheet" href="/styles.css?v=3cb08ea8">
+<link rel="stylesheet" href="/styles.css?v=0e25259e">
+<script>(function(){
+function finde(u){if(!u)return null;var p=new URL(u).pathname;if(p.indexOf("/gespraeche/")!==0)return null;
+return [].slice.call(document.querySelectorAll(".next,.wall a,.tile")).filter(function(a){return a.pathname===p&&a.offsetParent}).map(function(a){return a.querySelector("img")})[0]||null}
+function benenne(e,u){if(!e.viewTransition)return;var i=finde(u);if(!i)return;i.style.viewTransitionName="plakat";
+var weg=function(){i.style.viewTransitionName=""};e.viewTransition.finished.then(weg,weg)}
+addEventListener("pageswap",function(e){benenne(e,e.activation&&e.activation.entry&&e.activation.entry.url)});
+addEventListener("pagereveal",function(e){var a=window.navigation&&navigation.activation;benenne(e,a&&a.from&&a.from.url)});
+function lade(e){var a=e.target.closest&&e.target.closest(".next,.wall a,.tile"),i=a&&a.querySelector("img");
+if(i&&!i.dataset.g){i.dataset.g=1;new Image().src=i.getAttribute("src").replace(/-\d+\.jpg$/,".jpg")}}
+["pointerover","focusin","touchstart"].forEach(function(t){addEventListener(t,lade,{passive:true})})})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Event", "name": "Schmelzgespräch Nr. 14: Christoph Wiederkehr", "description": "Schmelzgespräch Nr. 14 am GRG 15: Christoph Wiederkehr, Freitag, 16. Jänner 2026. Bildungspolitik und die Schule von morgen.", "url": "https://schmelzgespraeche.at/gespraeche/christoph-wiederkehr.html", "image": "https://schmelzgespraeche.at/plakate/christoph-wiederkehr.jpg", "startDate": "2026-01-16", "eventStatus": "https://schema.org/EventScheduled", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "location": {"@type": "Place", "name": "GRG 15 Auf der Schmelz, Atrium", "address": {"@type": "PostalAddress", "streetAddress": "Auf der Schmelz 4", "postalCode": "1150", "addressLocality": "Wien", "addressCountry": "AT"}}, "audience": {"@type": "Audience", "audienceType": "Oberstufe"}, "performer": [{"@type": "Person", "name": "Christoph Wiederkehr"}], "organizer": {"@type": "Organization", "name": "Schmelzgespräche, GRG 15 Auf der Schmelz", "url": "https://schmelzgespraeche.at/"}}</script>
 </head>
 <body>
@@ -39,7 +49,7 @@
 <dl class="meta"><dt>Datum</dt><dd>Freitag, 16. Jänner 2026</dd><dt>Ort</dt><dd>Atrium</dd><dt>Publikum</dt><dd>Oberstufe</dd><dt>Moderation</dt><dd>Schülerinnen der Oberstufe</dd></dl>
 <p class="jump"><a href="#fotos">10 Fotos</a></p>
 </div>
-<figure class="poster"><img src="/plakate/christoph-wiederkehr.jpg" alt="Plakat: Christoph Wiederkehr, 16.1.2026" width="900" height="900"><figcaption>Foto auf dem Plakat: David Bohmann</figcaption></figure>
+<figure class="poster"><img src="/plakate/christoph-wiederkehr.jpg" alt="Plakat: Christoph Wiederkehr, 16.1.2026" width="900" height="900" fetchpriority="high" style="background:url(/plakate/christoph-wiederkehr-400.jpg) center/cover"><figcaption>Foto auf dem Plakat: David Bohmann</figcaption></figure>
 </div>
 <section class="row">
 <h2 class="label">Rückblick</h2>

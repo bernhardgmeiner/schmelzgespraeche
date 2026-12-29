@@ -26,6 +26,21 @@ def img(e, w):
 def og_img(e):
     return SITE + img(e, 1200)
 
+# Übergang zwischen Plakat und Gesprächsseite (View Transitions, ohne Bibliothek).
+# Nur das angeklickte Plakat bekommt den Namen „plakat“; auf der Gesprächsseite steht er im CSS.
+# Muss im <head> stehen, weil pagereveal vor dem ersten Bild feuert. Ältere Browser ignorieren alles.
+UEBERGANG = '''<script>(function(){
+function finde(u){if(!u)return null;var p=new URL(u).pathname;if(p.indexOf("/gespraeche/")!==0)return null;
+return [].slice.call(document.querySelectorAll(".next,.wall a,.tile")).filter(function(a){return a.pathname===p&&a.offsetParent}).map(function(a){return a.querySelector("img")})[0]||null}
+function benenne(e,u){if(!e.viewTransition)return;var i=finde(u);if(!i)return;i.style.viewTransitionName="plakat";
+var weg=function(){i.style.viewTransitionName=""};e.viewTransition.finished.then(weg,weg)}
+addEventListener("pageswap",function(e){benenne(e,e.activation&&e.activation.entry&&e.activation.entry.url)});
+addEventListener("pagereveal",function(e){var a=window.navigation&&navigation.activation;benenne(e,a&&a.from&&a.from.url)});
+function lade(e){var a=e.target.closest&&e.target.closest(".next,.wall a,.tile"),i=a&&a.querySelector("img");
+if(i&&!i.dataset.g){i.dataset.g=1;new Image().src=i.getAttribute("src").replace(/-\\d+\\.jpg$/,".jpg")}}
+["pointerover","focusin","touchstart"].forEach(function(t){addEventListener(t,lade,{passive:true})})})();</script>
+'''
+
 def disp_name(e):
     return e["name"] + (f' („{e["alias"]}“)' if e.get("alias") else "")
 
@@ -51,7 +66,7 @@ def head(title, desc, path, og=None, url=None, ld=None):
 <meta property="og:locale" content="de_AT">
 <link rel="icon" href="{FAVICON}">
 <link rel="stylesheet" href="/styles.css">
-{daten}</head>
+{UEBERGANG}{daten}</head>
 <body>
 <a class="skip" href="#inhalt">Zum Inhalt</a>
 <header class="site"><div class="wrap">
@@ -195,7 +210,7 @@ for e in EVENTS:
 <p class="sub">{esc(e["short"])}</p>
 {meta(e)}
 </div>
-<figure class="poster"><img src="{img(e,900)}" alt="Plakat: {esc(e["name"])}, {short_date(e)}" width="900" height="900">{f'<figcaption>{esc(e["credit"])}</figcaption>' if e.get("credit") else ''}</figure>
+<figure class="poster"><img src="{img(e,900)}" alt="Plakat: {esc(e["name"])}, {short_date(e)}" width="900" height="900" fetchpriority="high" style="background:url({img(e,400)}) center/cover">{f'<figcaption>{esc(e["credit"])}</figcaption>' if e.get("credit") else ''}</figure>
 </div>
 <section class="row">
 <h2 class="label">{"Vorschau" if e.get("upcoming") else "Rückblick"}</h2>

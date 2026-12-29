@@ -13,7 +13,17 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_AT">
 <link rel="icon" href="/bilder/favicon.png">
-<link rel="stylesheet" href="/styles.css?v=3cb08ea8">
+<link rel="stylesheet" href="/styles.css?v=0e25259e">
+<script>(function(){
+function finde(u){if(!u)return null;var p=new URL(u).pathname;if(p.indexOf("/gespraeche/")!==0)return null;
+return [].slice.call(document.querySelectorAll(".next,.wall a,.tile")).filter(function(a){return a.pathname===p&&a.offsetParent}).map(function(a){return a.querySelector("img")})[0]||null}
+function benenne(e,u){if(!e.viewTransition)return;var i=finde(u);if(!i)return;i.style.viewTransitionName="plakat";
+var weg=function(){i.style.viewTransitionName=""};e.viewTransition.finished.then(weg,weg)}
+addEventListener("pageswap",function(e){benenne(e,e.activation&&e.activation.entry&&e.activation.entry.url)});
+addEventListener("pagereveal",function(e){var a=window.navigation&&navigation.activation;benenne(e,a&&a.from&&a.from.url)});
+function lade(e){var a=e.target.closest&&e.target.closest(".next,.wall a,.tile"),i=a&&a.querySelector("img");
+if(i&&!i.dataset.g){i.dataset.g=1;new Image().src=i.getAttribute("src").replace(/-\d+\.jpg$/,".jpg")}}
+["pointerover","focusin","touchstart"].forEach(function(t){addEventListener(t,lade,{passive:true})})})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Event", "name": "Schmelzgespräch Nr. 16: Franz-Stefan Gady", "description": "Schmelzgespräch Nr. 16 am GRG 15: Franz-Stefan Gady, Dienstag, 24. November 2026. Wie erklärt man Krieg? Die Welt 2026 verstehen.", "url": "https://schmelzgespraeche.at/gespraeche/franz-stefan-gady.html", "image": "https://schmelzgespraeche.at/plakate/franz-stefan-gady.jpg", "startDate": "2026-11-24T10:15:00+01:00", "endDate": "2026-11-24T12:00:00+01:00", "eventStatus": "https://schema.org/EventScheduled", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "location": {"@type": "Place", "name": "GRG 15 Auf der Schmelz, Atrium", "address": {"@type": "PostalAddress", "streetAddress": "Auf der Schmelz 4", "postalCode": "1150", "addressLocality": "Wien", "addressCountry": "AT"}}, "audience": {"@type": "Audience", "audienceType": "gesamte Oberstufe"}, "performer": [{"@type": "Person", "name": "Franz-Stefan Gady"}], "organizer": {"@type": "Organization", "name": "Schmelzgespräche, GRG 15 Auf der Schmelz", "url": "https://schmelzgespraeche.at/"}}</script>
 </head>
 <body>
@@ -39,7 +49,7 @@
 <dl class="meta"><dt>Datum</dt><dd>Dienstag, 24. November 2026</dd><dt>Zeit</dt><dd>10:15–12 Uhr</dd><dt>Ort</dt><dd>Atrium</dd><dt>Publikum</dt><dd>gesamte Oberstufe</dd><dt>Moderation</dt><dd>Emma Hanak, Melody Celik, Oskar Engelmayer</dd></dl>
 <p class="jump"><a href="#fotos">10 Fotos</a></p>
 </div>
-<figure class="poster"><img src="/plakate/franz-stefan-gady.jpg" alt="Plakat: Franz-Stefan Gady, 24.11.2026" width="900" height="900"></figure>
+<figure class="poster"><img src="/plakate/franz-stefan-gady.jpg" alt="Plakat: Franz-Stefan Gady, 24.11.2026" width="900" height="900" fetchpriority="high" style="background:url(/plakate/franz-stefan-gady-400.jpg) center/cover"></figure>
 </div>
 <section class="row">
 <h2 class="label">Rückblick</h2>

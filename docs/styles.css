@@ -108,6 +108,14 @@ footer p{margin:0}
   .big-link{font-size:20px}
 }
 
+/* Übergang: das angeklickte Plakat wächst in die Gesprächsseite, zurück schrumpft es wieder (Skript dazu in build_site.py) */
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  .ev-head .poster img{view-transition-name:plakat}
+  ::view-transition-group(plakat){animation-duration:.38s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
+}
+
 /* Plakatwand auf der Startseite: alle Plakate, 4 Spalten, auf dem Handy 2 */
 [hidden]{display:none!important}
 .intro{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto 1fr;gap:clamp(20px,2.4vw,36px) var(--gut);padding:clamp(36px,4.5vw,64px) 0 clamp(36px,4.5vw,64px)}
